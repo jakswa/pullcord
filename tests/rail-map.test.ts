@@ -289,7 +289,8 @@ describe('rail map routes and SSR', () => {
     expect(cta).toBeGreaterThan(nearby);
     expect(all).toBeGreaterThan(cta);
     expect(landing).toContain('href="/rail/map"');
-    expect(landing).toContain('see rail map');
+    expect(landing).toContain('live rail map');
+    expect(landing).not.toContain('all stations · live trains');
     expect(landing).toContain('rail-map-cta-art" aria-hidden="true"');
     // CTA lives outside the polled #rail-data source list.
     expect(cta).toBeLessThan(landing.indexOf('id="rail-data"'));

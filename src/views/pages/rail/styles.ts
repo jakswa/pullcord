@@ -468,7 +468,6 @@ export function railStyles(): string {
     .rail-map-backdrop-nodes circle { fill: var(--bg); stroke: var(--text); stroke-width: 4; opacity: 0.55; }
     .rail-map-cta-copy { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
     .rail-map-cta-title { font-weight: 800; font-size: 24px; letter-spacing: -0.03em; line-height: 1.05; }
-    .rail-map-cta-sub { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
     .rail-map-cta-go {
       width: 40px; height: 40px; border-radius: 99px; border: 1px solid var(--hairline);
       background: var(--surface2); display: flex; align-items: center; justify-content: center;

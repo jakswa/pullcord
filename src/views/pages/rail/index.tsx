@@ -477,8 +477,7 @@ export function RailLandingPage({ arrivals, standalone = false }: { arrivals: Ra
             <a class="rail-map-cta" href="/rail/map">
               <RailMapBackdrop />
               <span class="rail-map-cta-copy">
-                <span class="rail-map-cta-title">see rail map</span>
-                <span class="rail-map-cta-sub mono">all stations · live trains</span>
+                <span class="rail-map-cta-title">live rail map</span>
               </span>
               <span class="rail-map-cta-go" aria-hidden="true">
                 <IconMap />
