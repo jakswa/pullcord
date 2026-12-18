@@ -186,8 +186,7 @@
     const y = parseFloat(el.getAttribute('data-y'));
     if (isNaN(x) || isNaN(y)) return false;
     const q = fitInfo();
-    const cap = focusTrain ? 520 : 600;
-    const zw = Math.max(260, Math.min(cap, q.fitW / (focusTrain ? 1.5 : 1.35)));
+    const zw = Math.max(260, q.fitW / 1.5);
     vb.w = zw;
     vb.h = zw * (q.ch / q.cw);
     vb.x = x - vb.w / 2;
