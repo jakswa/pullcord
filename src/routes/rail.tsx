@@ -8,8 +8,11 @@ import {
   RailStationDetail,
   RailTrainPage,
   RailTrainTimeline,
+  RailMapPage,
+  RailMapTrains,
   railDataInfo,
 } from "../views/pages/rail/index.js";
+import { deriveMapTrains, getMapStation } from "../views/pages/rail/map-data.js";
 
 const app = new Hono<AppEnv>();
 
@@ -57,6 +60,48 @@ app.get("/rail/train/:trainId", async (c) => {
 
   return c.html(
     <RailTrainPage trainId={trainId} arrivals={arrivals} standalone={isRailHost} />
+  );
+});
+
+// GET /rail/map — schematic rail map (must be registered before /rail/:slug)
+app.get("/rail/map", async (c) => {
+  const arrivals = await fetchArrivals();
+  const partial = c.req.query("partial");
+
+  if (partial === "1") {
+    return c.html(
+      <RailMapTrains arrivals={arrivals} focusTrain={c.req.query("focusTrain") || undefined} />
+    );
+  }
+
+  const stationParam = c.req.query("station");
+  const trainParam = c.req.query("train");
+  const isRailHost = c.get("isRailHost") || false;
+
+  let focusStation: string | undefined;
+  let focusTrain: string | undefined;
+  let notice: string | null = null;
+
+  if (stationParam !== undefined) {
+    const slug = stationParam.trim().toLowerCase();
+    const station = getMapStation(slug);
+    if (station) focusStation = station.slug;
+    else notice = "station not found on map";
+  } else if (trainParam !== undefined) {
+    const trainId = trainParam.trim();
+    const trains = deriveMapTrains(arrivals);
+    if (trainId && trains.some((t) => t.trainId === trainId)) focusTrain = trainId;
+    else notice = `train ${trainId} isn't on the map right now`;
+  }
+
+  return c.html(
+    <RailMapPage
+      arrivals={arrivals}
+      focusStation={focusStation}
+      focusTrain={focusTrain}
+      notice={notice}
+      standalone={isRailHost}
+    />
   );
 });
 

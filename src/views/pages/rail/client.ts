@@ -1,3 +1,5 @@
+import { readFileSync } from "fs";
+
 // Inline JS — zero external requests. Handles polling + freshness everywhere,
 // plus (on the landing page) projecting the hidden source station list into
 // favorite hero cards, a geo "nearby" list, and a searchable all-stations list.
@@ -200,4 +202,10 @@ reorder();
 })();`;
 
   return base + landing;
+}
+
+const MAP_CLIENT_JS = readFileSync(new URL("./map-client.js", import.meta.url), "utf8");
+
+export function buildMapInlineJS(): string {
+  return MAP_CLIENT_JS;
 }
