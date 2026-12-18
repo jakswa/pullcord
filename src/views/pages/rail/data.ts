@@ -142,6 +142,17 @@ export interface StationRow {
 }
 
 // ── Helpers ──
+// Rows for one train's current trip. The feed has no trip ID (#105), so we key
+// off TRAIN_ID. Near a terminus the same train can also list arrivals for its
+// next trip in the opposite direction; keep only the direction (and line) of
+// its soonest arrival so timelines and the map don't mix both trips.
+export function currentTripArrivals(arrivals: RailArrival[], trainId: string): RailArrival[] {
+  const rows = arrivals.filter((a) => a.trainId === trainId);
+  if (rows.length === 0) return rows;
+  const soonest = rows.reduce((m, a) => (a.waitSeconds < m.waitSeconds ? a : m));
+  return rows.filter((a) => a.direction === soonest.direction && a.line === soonest.line);
+}
+
 export function formatTime(seconds: number): string {
   if (seconds < 60) return "NOW";
   const mins = Math.floor(seconds / 60);

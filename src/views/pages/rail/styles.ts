@@ -447,5 +447,140 @@ export function railStyles(): string {
       }
     }
     @keyframes rail-star-tick { from { transform: rotate(-72deg); } to { transform: rotate(0); } }
+
+    /* ── Landing rail-map entry CTA ── */
+    .rail-map-cta {
+      position: relative; display: flex; align-items: center; gap: 14px;
+      margin: 22px 0 0; padding: 18px; min-height: 96px;
+      border: 1px solid var(--hairline); border-radius: 20px;
+      background: linear-gradient(150deg, var(--surface2), var(--surface) 70%);
+      color: var(--text); text-decoration: none; overflow: hidden; isolation: isolate;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .rail-map-cta:active { transform: scale(0.995); }
+    .rail-map-cta:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .rail-map-cta-art {
+      position: absolute; inset: -12% -8%; z-index: -1; opacity: 0.22;
+      pointer-events: none; display: block;
+    }
+    .rail-map-cta-art svg { width: 100%; height: 100%; display: block; }
+    .rail-map-cta-art path { fill: none; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+    .rail-map-backdrop-nodes circle { fill: var(--bg); stroke: var(--text); stroke-width: 4; opacity: 0.55; }
+    .rail-map-cta-copy { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+    .rail-map-cta-title { font-weight: 800; font-size: 24px; letter-spacing: -0.03em; line-height: 1.05; }
+    .rail-map-cta-sub { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .rail-map-cta-go {
+      width: 40px; height: 40px; border-radius: 99px; border: 1px solid var(--hairline);
+      background: var(--surface2); display: flex; align-items: center; justify-content: center;
+      color: var(--accent); flex-shrink: 0;
+    }
+
+    /* ── Station filter-row map button + train map link ── */
+    .rail-actionrow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 6px 2px 12px; }
+    .rail-actionrow .rail-seg { margin: 0; }
+    .rail-actionrow .rail-seg button { padding: 8px 10px; font-size: 13px; }
+    .rail-map-link {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      min-height: 44px; padding: 0 10px; margin-left: auto;
+      border: 1px solid var(--hairline); border-radius: 11px; background: var(--surface);
+      color: var(--text); text-decoration: none; font-family: var(--mono);
+      font-size: 11px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .rail-map-link svg { width: 14px; height: 14px; color: var(--accent); }
+    .rail-map-link:active { background: var(--surface2); }
+    .rail-map-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .rail-map-action { display: flex; justify-content: flex-end; margin: 6px 2px 12px; }
+
+    /* ── Rail map screen ── */
+    .rail-map-body { overflow: hidden; }
+    .rail-shell-map { height: 100dvh; min-height: 0; }
+    .rail-map-body .rail-main { padding: 0; }
+    .rail-map-body .rail-live {
+      padding: 4px 8px; border: 1px solid var(--hairline); border-radius: 99px;
+      background: var(--surface);
+    }
+    .rail-map-body .rail-map-main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
+    .rail-map-main .rail-api-banner { margin: 0 0 8px; }
+    .rail-map-wrap {
+      position: relative; flex: 1; min-height: 0; overflow: hidden;
+      border: 1px solid var(--hairline); border-radius: 20px;
+      background: radial-gradient(120% 80% at 50% 0%, var(--glow), transparent 65%), var(--surface);
+    }
+    .rail-map-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+      touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+    }
+    .rail-map-svg:active { cursor: grabbing; }
+    .rail-map-svg:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 20px; }
+    .rail-map-line-casing, .rail-map-line { fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+    .rail-map-line-casing { stroke: var(--bg); stroke-width: 21; }
+    .rail-map-line { stroke-width: 14; }
+    .rail-map-station { cursor: pointer; text-decoration: none; }
+    .rail-map-hit { fill: transparent; pointer-events: all; }
+    .rail-map-node { fill: var(--bg); stroke: var(--text); stroke-width: 4; }
+    .rail-map-station.is-transfer .rail-map-node { fill: var(--surface2); stroke-width: 5; }
+    .rail-map-label {
+      font-family: var(--ui); font-weight: 600; letter-spacing: -0.01em;
+      fill: var(--text); stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round;
+      paint-order: stroke fill;
+    }
+    .rail-map-target-ring { fill: none; stroke: var(--accent); stroke-width: 4; opacity: 0; pointer-events: none; }
+    .rail-map-station.is-target .rail-map-target-ring,
+    .rail-map-train.is-target .rail-map-target-ring { opacity: 1; }
+    .rail-map-station.is-target .rail-map-node { stroke: var(--accent); stroke-width: 6; }
+    .rail-map-station.is-target .rail-map-label { fill: var(--accent); }
+    .rail-map-train { cursor: pointer; text-decoration: none; }
+    .rail-map-train-hit { pointer-events: all; }
+    .rail-map-train-pill { stroke: var(--bg); stroke-width: 4; }
+    .rail-map-train.is-target .rail-map-train-pill { stroke: var(--accent); stroke-width: 5; }
+    .rail-map-train-icon, .rail-map-train-arrow { color: var(--chip-text); pointer-events: none; }
+    #rail-map-trains { transition: opacity 0.3s; }
+    .rail-body.is-stale #rail-map-trains { opacity: 0.5; }
+    .rail-map-notice {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      z-index: 5; display: flex; align-items: center; gap: 10px;
+      max-width: calc(100% - 24px); padding: 8px 10px 8px 14px;
+      background: var(--surface2); border: 1px solid var(--hairline); border-radius: 99px;
+      box-shadow: var(--shadow); color: var(--text); font-size: 12.5px; line-height: 1.3;
+    }
+    .rail-map-notice[hidden] { display: none; }
+    .rail-map-notice-x {
+      appearance: none; border: 1px solid var(--hairline); background: var(--surface);
+      color: var(--muted); font-family: var(--mono); font-size: 10px; min-height: 30px;
+      padding: 0 10px; border-radius: 99px; cursor: pointer; flex-shrink: 0;
+    }
+    .rail-map-notice-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .rail-map-controls {
+      position: absolute; right: 12px; bottom: 12px; z-index: 4;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .rail-map-controls[hidden] { display: none; }
+    .rail-map-controls button {
+      appearance: none; width: 44px; height: 44px; border-radius: 99px;
+      border: 1px solid var(--hairline); background: var(--surface2); color: var(--text);
+      font-family: var(--mono); font-size: 19px; line-height: 1; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); touch-action: manipulation;
+      display: flex; align-items: center; justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .rail-map-controls button:active { background: var(--surface); }
+    .rail-map-controls button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .rail-map-hint {
+      position: absolute; left: 14px; right: 70px; bottom: 14px; z-index: 3;
+      text-align: center; font-family: var(--mono); font-size: 9.5px; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--hairline); border-radius: 99px;
+      padding: 5px 8px; pointer-events: none; white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; transition: opacity 0.25s;
+    }
+    .rail-map-hint.is-hidden { opacity: 0; }
+    @media (min-width: 600px) {
+      .rail-map-controls { flex-direction: row; }
+      .rail-map-hint { right: 124px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rail-map-cta:active { transform: none; }
+      .rail-map-hint, #rail-map-trains { transition: none; }
+    }
   `;
 }
