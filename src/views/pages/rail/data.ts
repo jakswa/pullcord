@@ -1,5 +1,6 @@
 import type { RailArrival } from "../../../rail/api.js";
 import { stationSlug, stationDisplayName } from "../../../rail/api.js";
+import { isNewTrain } from "../../../rail/special.js";
 export { LINE_COLORS } from "../../../data/rail-colors.js";
 
 // ── Station orderings for train timeline (north→south per line) ──
@@ -129,6 +130,7 @@ export interface DirArrival {
   dest: string; // display-cased destination, line dropped of "STATION"
   line: string; // RED | GOLD | BLUE | GREEN
   rt: boolean; // realtime (vs scheduled)
+  nw?: 1; // a new CQ400 train (see src/rail/special.ts); omitted otherwise
 }
 
 export interface StationRow {
@@ -182,12 +184,14 @@ export function buildStationRows(arrivals: RailArrival[]): StationRow[] {
     for (const a of sorted) {
       const list = byDir[a.direction] || (byDir[a.direction] = []);
       if (list.length < 3) {
-        list.push({
+        const d: DirArrival = {
           eta: a.waitSeconds,
           dest: stationDisplayName(a.destination),
           line: a.line,
           rt: a.isRealtime,
-        });
+        };
+        if (isNewTrain(a.trainId)) d.nw = 1;
+        list.push(d);
       }
     }
 

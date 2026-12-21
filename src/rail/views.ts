@@ -67,6 +67,10 @@ export function aboutView(): string {
 <div class="about-section">
   <h2>Updates</h2>
   <div style="margin-bottom:0.5rem">
+    <div style="font-size:0.75rem;color:var(--dim)">Dec 21</div>
+    <div style="font-size:0.88rem;color:var(--text);line-height:1.5"><strong>Spot the new trains.</strong> Trains running MARTA's new Stadler CQ400 cars now carry a ✦ new train tag on your pinned stations, station boards and train pages. Plus a few lights for the holidays.</div>
+  </div>
+  <div style="margin-bottom:0.5rem">
     <div style="font-size:0.75rem;color:var(--dim)">Apr 14</div>
     <div style="font-size:0.88rem;color:var(--text);line-height:1.5"><strong>Better API downtime handling.</strong> When MARTA's rail real-time feed is unreachable, every page now shows a clear banner at the top instead of a blank station list. Errors are cached for the same TTL as successes, so we don't hammer the API while it's down.</div>
   </div>

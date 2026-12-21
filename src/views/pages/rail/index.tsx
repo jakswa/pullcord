@@ -1,6 +1,8 @@
 import { raw } from "hono/html";
 import type { RailArrival } from "../../../rail/api.js";
 import { stationSlug, stationDisplayName, getRailApiError, getArrivalsTimestamp } from "../../../rail/api.js";
+import { isNewTrain, newTrain } from "../../../rail/special.js";
+import { isHolidaySeason } from "../../../rail/season.js";
 
 import {
   LINE_COLORS,
@@ -68,6 +70,16 @@ function IconSearch() {
   );
 }
 
+// Four-point sparkle: the "new train" mark (hero cards, board rows, train page).
+// Kept in sync with SPARK in client.ts, which draws the same mark in hero cards.
+function IconSpark() {
+  return (
+    <svg class="rail-spark" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 1.5c.7 6 3.5 8.8 10.5 10.5-7 1.7-9.8 4.5-10.5 10.5-.7-6-3.5-8.8-10.5-10.5C8.5 10.3 11.3 7.5 12 1.5z" fill="currentColor" />
+    </svg>
+  );
+}
+
 // ── atoms ──
 function LineChip({ line, sm }: { line: string; sm?: boolean }) {
   return (
@@ -112,10 +124,45 @@ function RailApiBanner() {
   );
 }
 
+// Seasonal string of lights under the header, one bulb per line color (red,
+// gold, green, blue happen to be the classic set). Decorative only: hidden
+// from assistive tech, static under prefers-reduced-motion. The viewBox is a
+// fixed 480-wide strip sliced to the shell width, so bulbs stay round.
+const LIGHT_COLORS = ["RED", "GOLD", "GREEN", "BLUE"];
+function HolidayLights() {
+  if (!isHolidaySeason()) return null;
+  const SWAG = 60; // px per swag of wire
+  const swags = 480 / SWAG;
+  let wire = "M0 3";
+  for (let i = 0; i < swags; i++) wire += ` Q${i * SWAG + SWAG / 2} 15 ${(i + 1) * SWAG} 3`;
+  // Two bulbs per swag at t=0.3 / 0.7 along the quadratic (y = 3 + 24t(1-t)).
+  const bulbs: { x: number; y: number }[] = [];
+  for (let i = 0; i < swags; i++) {
+    for (const t of [0.3, 0.7]) bulbs.push({ x: i * SWAG + SWAG * t, y: 3 + 24 * t * (1 - t) });
+  }
+  return (
+    <div class="rail-lights" aria-hidden="true">
+      <svg viewBox="0 0 480 24" preserveAspectRatio="xMidYMin slice" width="100%" height="24">
+        <path class="rail-lights-wire" d={wire} fill="none" />
+        {bulbs.map((b, i) => (
+          <g
+            class="rail-bulb"
+            style={`color:${lineColor(LIGHT_COLORS[i % LIGHT_COLORS.length])};animation-delay:-${((i * 7) % 11) * 0.37}s`}
+          >
+            <rect x={(b.x - 1.3).toFixed(1)} y={(b.y - 0.6).toFixed(1)} width="2.6" height="2.8" rx="0.6" class="rail-bulb-cap" />
+            <ellipse cx={b.x.toFixed(1)} cy={(b.y + 5.2).toFixed(1)} rx="2.7" ry="3.6" fill="currentColor" />
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}
+
 // Shared footer — present on every rail view.
 function RailFooter() {
   return (
     <footer class="rail-footer">
+      {isHolidaySeason() && <div class="rail-footer-holiday mono">happy holidays, atlanta</div>}
       Real-time MARTA data via public API. Not affiliated with or endorsed by MARTA.
       <span> · <a href="/about">About marta.io</a></span>
     </footer>
@@ -202,6 +249,7 @@ export function RailLandingPage({ arrivals, standalone = false }: { arrivals: Ra
               </span>
             </div>
           </header>
+          <HolidayLights />
           <main class="rail-main">
             <RailApiBanner />
             {/* Hero cards (favorites) — built client-side from starred rows */}
@@ -301,6 +349,7 @@ export function RailStationPage({
               <span class="rail-freshness" id="freshness">live</span>
             </span>
           </header>
+          <HolidayLights />
           <main class="rail-main">
             <RailApiBanner />
             <div id="rail-data" {...railDataAttrs()}>
@@ -368,7 +417,12 @@ export function RailStationDetail({
               <span class="rail-brow-bar" style={`background:${color}`}></span>
               <span class="rail-brow-dir mono">{a.direction}</span>
               <span class="rail-brow-dest">
-                {stationDisplayName(a.destination).toLowerCase()}
+                <span class="rail-brow-destname">{stationDisplayName(a.destination).toLowerCase()}</span>
+                {isNewTrain(a.trainId) && (
+                  <span class="rail-newtag mono" title="One of MARTA's new Stadler CQ400 trains">
+                    <IconSpark /> new train
+                  </span>
+                )}
               </span>
               <span class={`rail-rowtime mono${isApprox ? " is-approx" : ""}${isNow ? " is-now" : ""}`}>
                 {isApprox && "~"}
@@ -444,7 +498,12 @@ export function RailTrainPage({
               <IconBack />
             </a>
             <div class="rail-topbar-title">
-              <span class="rail-topbar-name mono">train {trainId}</span>
+              <span class="rail-topbar-name mono">
+                train {trainId}
+                {isNewTrain(trainId) && (
+                  <span class="rail-topbar-spark" title="One of MARTA's new Stadler CQ400 trains"><IconSpark /></span>
+                )}
+              </span>
               {hasData && (
                 <span class="rail-topbar-chips">
                   <LineChip line={line} sm />
@@ -457,6 +516,7 @@ export function RailTrainPage({
               <span class="rail-freshness" id="freshness">live</span>
             </span>
           </header>
+          <HolidayLights />
           <main class="rail-main">
             <RailApiBanner />
             <div id="rail-data" {...railDataAttrs()}>
@@ -523,8 +583,25 @@ export function RailTrainTimeline({
 
   let foundCurrent = false;
   const lastIdx = apiStations.length - 1;
+  const special = newTrain(trainId);
 
   return (
+    <>
+    {special && (
+      <div class="rail-newcard">
+        <span class="rail-newcard-icon"><IconSpark /></span>
+        <div class="rail-newcard-body">
+          <div class="rail-newcard-title">new CQ400 train</div>
+          <div class="rail-newcard-sub">
+            One of MARTA's new Stadler cars: open gangways, digital screens and
+            onboard charging.
+          </div>
+          {special.cars.length > 0 && (
+            <div class="rail-newcard-cars mono">cars {special.cars.join(" · ")}</div>
+          )}
+        </div>
+      </div>
+    )}
     <div class="rail-tl" style={`--lc:${color}`}>
       {apiStations.map(([stnNorm, arrival], i) => {
         const isNext = stnNorm === currentNorm;
@@ -555,5 +632,6 @@ export function RailTrainTimeline({
         );
       })}
     </div>
+    </>
   );
 }

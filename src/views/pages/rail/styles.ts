@@ -22,6 +22,8 @@ export function railStyles(): string {
       --faint: #685F4D;
       --chip-text: #15120B;
       --accent: #FF8E5E;
+      /* "new train" mark — a softened take on MARTA's own CQ400 badge magenta */
+      --new: #EE8BC4;
       --shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
       --ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --mono: ui-monospace, "SF Mono", "SFMono-Regular", "Cascadia Code", Menlo, Consolas, monospace;
@@ -49,6 +51,7 @@ export function railStyles(): string {
         --faint: #A89F89;
         --chip-text: #17130A;
         --accent: #CC5421;
+        --new: #A8336F;
         --shadow: 0 14px 32px rgba(60, 48, 20, 0.14);
       }
     }
@@ -380,8 +383,9 @@ export function railStyles(): string {
     }
     .rail-brow-dest {
       font-weight: 600; font-size: 21px; letter-spacing: -0.02em; flex: 1; min-width: 0;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
     }
+    .rail-brow-destname { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .rail-brow.is-approx .rail-brow-dest, .rail-brow.is-approx .rail-brow-dir { color: var(--muted); font-weight: 500; }
     .rail-brow.is-approx .rail-brow-bar { opacity: 0.35; }
     .rail-rowtime {
@@ -447,5 +451,71 @@ export function railStyles(): string {
       }
     }
     @keyframes rail-star-tick { from { transform: rotate(-72deg); } to { transform: rotate(0); } }
+  
+    /* ── New CQ400 trains (src/rail/special.ts) ──
+       A small magenta tag: noticeable next to the line colors without
+       competing with ETAs. The sparkle twinkles gently; static if reduced motion. */
+    .rail-spark { display: inline-block; flex-shrink: 0; vertical-align: -1px; }
+    .rail-newtag {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: lowercase; line-height: 1;
+      color: var(--new); white-space: nowrap;
+      padding: 3px 7px 3px 6px; border-radius: 99px;
+      background: color-mix(in srgb, var(--new) 13%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--new) 30%, transparent);
+    }
+    .rail-newtag .rail-spark { width: 10px; height: 10px; }
+    .rail-then-new { color: var(--new); display: inline-flex; align-items: center; gap: 1px; }
+    .rail-then-new .rail-spark { width: 8px; height: 8px; vertical-align: 2px; }
+    @media (prefers-reduced-motion: no-preference) {
+      .rail-newtag .rail-spark, .rail-then-new .rail-spark, .rail-newcard-icon .rail-spark {
+        transform-origin: 50% 50%;
+        animation: rail-sparkle 2.8s ease-in-out infinite;
+      }
+    }
+    @keyframes rail-sparkle {
+      0%, 100% { transform: scale(1) rotate(0); opacity: 1; }
+      50% { transform: scale(0.7) rotate(45deg); opacity: 0.65; }
+    }
+
+    .rail-newcard {
+      display: flex; gap: 12px; align-items: flex-start;
+      margin: 8px 0 6px; padding: 14px 16px;
+      border-radius: 16px;
+      background: linear-gradient(150deg, color-mix(in srgb, var(--new) 12%, var(--surface)), var(--surface) 70%);
+      border: 1px solid color-mix(in srgb, var(--new) 28%, var(--hairline));
+    }
+    .rail-newcard-icon {
+      color: var(--new); width: 30px; height: 30px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 99px; background: color-mix(in srgb, var(--new) 14%, transparent);
+    }
+    .rail-newcard-icon .rail-spark { width: 15px; height: 15px; }
+    .rail-newcard-title { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; color: var(--new); }
+    .rail-newcard-sub { font-size: 13px; color: var(--muted); line-height: 1.45; margin-top: 3px; }
+    .rail-newcard-cars { font-size: 11px; color: var(--faint); letter-spacing: 0.06em; margin-top: 7px; }
+    .rail-topbar-spark { color: var(--new); margin-left: 6px; display: inline-flex; vertical-align: 2px; }
+    .rail-topbar-spark .rail-spark { width: 14px; height: 14px; }
+
+    /* ── Holiday lights (Dec 1 – Jan 1, src/rail/season.ts) ──
+       Line-colored bulbs on a faint wire under the header. Slow, staggered
+       twinkle; static under reduced motion. */
+    .rail-lights { height: 24px; margin: -4px 0 2px; overflow: hidden; pointer-events: none; }
+    .rail-lights svg { display: block; overflow: visible; }
+    .rail-lights-wire { stroke: var(--faint); stroke-width: 1; opacity: 0.7; }
+    .rail-bulb-cap { fill: var(--faint); }
+    .rail-bulb ellipse { filter: drop-shadow(0 0 2.5px currentColor); }
+    @media (prefers-color-scheme: light) {
+      .rail-bulb ellipse { filter: none; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .rail-bulb { animation: rail-twinkle 3.4s ease-in-out infinite; }
+    }
+    @keyframes rail-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .rail-footer-holiday {
+      font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 8px;
+    }
   `;
 }

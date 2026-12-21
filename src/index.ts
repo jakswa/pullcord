@@ -13,6 +13,7 @@ import app from "./app.js";
 import { Cron } from "croner";
 import { refreshGTFS } from "./data/gtfs-import.js";
 import { collectMetrics, cleanOldMetrics } from "./data/metrics.js";
+import { refreshSpecialRules, refreshNewTrains } from "./rail/special.js";
 
 const port = parseInt(process.env.PORT || "4200");
 
@@ -32,6 +33,13 @@ const metricsCron = new Cron("*/5 * * * *", { timezone: "America/New_York" }, as
   await collectMetrics();
 });
 console.log(`📊 Metrics collection: every 5 min (next ${metricsCron.nextRun()?.toISOString() ?? "unknown"})`);
+
+// Special vehicles (new CQ400 trains). Rules from MARTA's CMS change rarely:
+// daily. Which train numbers carry those cars changes through the day: every
+// 5 min. Both run once at boot; views only read the in-memory snapshot.
+new Cron("41 4 * * *", { timezone: "America/New_York" }, () => refreshSpecialRules());
+new Cron("*/5 * * * *", { timezone: "America/New_York" }, () => refreshNewTrains());
+refreshSpecialRules().finally(() => refreshNewTrains());
 
 export default {
   port,
